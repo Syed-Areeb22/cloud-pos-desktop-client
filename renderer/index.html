@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src *">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBS POS</title>
+  <link rel="icon" type="image/x-icon" href="../windows/icon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../windows/32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../windows/16x16.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">SBS</span><div class="brand-txt"><b>POS</b><span id="terminal"></span></div></div>
+
+    <div class="hdr-status">
+      <button class="pill online" id="netPill" title="Connection (click to simulate offline)"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></svg><span class="led"></span><span id="netText">Online</span></button>
+      <span class="hdr-sep"></span>
+      <button class="pill reg-pill closed" id="regBtn" title="Cash register and shift"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 12h20"/><path d="M10 16h4"/><path d="M6 7V4h12v3"/></svg><span class="led"></span><span id="regStatusText">Register closed</span></button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button class="ghost hdr-btn" id="dashBtn" title="Dashboard"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dashboard</button>
+    <button class="ghost hdr-btn" id="recentBtn" title="Recent bills (F7)"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Recent bills <kbd>F7</kbd></button>
+    <div class="btn-group">
+      <button class="ghost hdr-btn" id="queueBtn" title="See or remove bills waiting to sync"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>Pending <span class="count" id="pendCount">0</span></button>
+      <button class="ghost icon-btn" id="syncBtn" title="Sync now" aria-label="Sync now"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+    </div>
+
+    <span class="hdr-divider"></span>
+    <div class="clock" id="clock"></div>
+
+    <div class="user-chip" title="Signed-in cashier">
+      <span class="avatar" id="cashierInitials">–</span>
+      <div class="user-txt"><span id="cashier"></span><small>Cashier</small></div>
+    </div>
+    <button class="ghost icon-btn" id="fsBtn" title="Full screen" aria-label="Full screen"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    <button class="ghost icon-btn" id="settingsBtn" title="Settings" aria-label="Settings"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="ghost icon-btn logout-btn" id="logoutBtn" title="Log out" aria-label="Log out"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+  </header>
+
+  <!-- Dashboard: first screen after sign in -->
+  <section class="dash" id="dash" hidden>
+    <div class="dash-top">
+      <div class="dash-brand"><span class="logo">SBS</span><div><b>POS</b><span id="dashTerm"></span></div></div>
+      <div class="dash-topr">
+        <span class="dash-net" id="dashNetState"><span class="led"></span><span>Online</span></span>
+        <div class="dash-user"><span class="avatar" id="dashInitials">–</span><span id="dashUser"></span></div>
+        <button class="dash-ibtn" id="dashFs" title="Full screen" aria-label="Full screen"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+        <button class="dash-ibtn danger" id="dashLogout" title="Log out" aria-label="Log out"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </div>
+    </div>
+    <div class="dash-inner">
+      <div class="dash-main">
+        <div class="dash-hero">
+          <div class="dash-time" id="dashTime">--:--</div>
+          <div class="dash-date" id="dashDate"></div>
+          <div class="dash-who" id="dashWho"></div>
+
+          <div class="dash-actions">
+            <button class="dash-pos" id="dashPos"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/><path d="M12 16v4"/></svg><span>Open POS</span><kbd>Enter</kbd></button>
+            <button class="dash-sec" id="dashRecent"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Recent bills<kbd>F7</kbd></button>
+          </div>
+        </div>
+
+        <div class="dash-figs">
+          <div class="df-head">
+            <span class="dc-title">Today at this location</span>
+            <div class="dash-foot">
+          <span class="dash-note" id="dashNote"></span>
+          <button class="dash-ibtn" id="dashRefresh" title="Refresh figures" aria-label="Refresh figures"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+            </div>
+          </div>
+          <div class="dash-total">
+            <span class="dl">Total sale</span>
+            <span class="dv" id="dashTotal">Rs 0</span>
+            <span class="ds" id="dashTotalSub">0 bills</span>
+          </div>
+          <div class="dash-strip">
+          <div class="dsi">
+            <span class="dl">Net received</span>
+            <span class="dv" id="dashNet">Rs 0</span>
+            <span class="ds" id="dashNetSub">After change returned</span>
+          </div>
+          <div class="dsi">
+            <span class="dl">Due</span>
+            <span class="dv due" id="dashDue">Rs 0</span>
+            <span class="ds" id="dashDueSub">0 credit bills</span>
+          </div>
+          <div class="dsi">
+            <span class="dl">Waiting to sync</span>
+            <span class="dv" id="dashPend">0</span>
+            <span class="ds" id="dashPendSub">All bills on cloud</span>
+          </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="catalog">
+      <div class="searchrow">
+        <input id="search" type="text" placeholder="Search item or scan barcode" autocomplete="off">
+        <kbd class="search-kbd">F2</kbd>
+        <button class="ghost" id="clearSearch">Clear</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+
+
+      <!-- Footer row under the products: tenders on the left, bill actions on the right -->
+      <div class="footbar">
+        <div class="paybtns">
+        <button class="pay cash" id="cashBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg><span>Cash</span><kbd>F8</kbd></button>
+        <button class="pay card" id="cardBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Card</span><kbd>F9</kbd></button>
+        <button class="pay multi" id="multiBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg><span>Multi pay</span><kbd>F10</kbd></button>
+        <button class="pay credit" id="creditBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg><span>Credit</span><kbd>F11</kbd></button>
+        </div>
+        <div class="actions">
+        <button class="ghost act-hold" id="holdBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Hold <kbd>F4</kbd></button>
+        <button class="ghost act-held" id="heldBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Held <b id="heldCount">0</b></button>
+        <button class="ghost act-clear" id="clearBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="cart">
+      <div class="cust">
+        <span class="lbl">Customer</span>
+        <select id="customer"></select>
+        <button class="cust-add" id="custAddBtn" title="Add new customer (F3)" aria-label="Add new customer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg></button>
+        <span class="inv" id="invNo">T1-0001</span>
+      </div>
+      <div class="custdue" id="custDue" hidden></div>
+
+      <div id="editBanner" class="edit-banner" style="display:none">
+        <div class="edit-info">
+          <span class="edit-pill">Editing</span>
+          <span class="edit-inv" id="editInvLabel"></span>
+        </div>
+        <button class="ghost danger small-btn" id="cancelEditBtn" title="Cancel edit and clear cart">Cancel</button>
+      </div>
+
+      <div class="items" id="items"></div>
+
+      <div class="summary">
+        <div class="line"><span>Subtotal</span><span id="subtotal">Rs 0</span></div>
+        <div class="line disc">
+          <span>Discount</span>
+          <span class="discctl">
+            <input id="discount" type="number" min="0" value="0" inputmode="decimal">
+            <select id="discType">
+              <option value="amt">Rs</option>
+              <option value="pct">%</option>
+            </select>
+          </span>
+        </div>
+        <div class="line taxline">
+          <span>Order tax</span>
+          <span class="taxctl">
+            <span class="taxamt" id="taxAmt"></span>
+            <button class="tax-btn" id="taxBtn" title="Choose order tax"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg><span id="taxLabel">Add tax</span></button>
+          </span>
+        </div>
+      </div>
+
+      <div class="totbox">
+        <div><span class="tl">Total</span><span class="ts" id="itemCount">No items</span></div>
+        <span class="tv" id="total">Rs 0</span>
+      </div>
+
+    </aside>
+  </main>
+
+  <dialog id="payDlg">
+    <h3>Cash payment</h3>
+    <div class="big" id="payTotal">Rs 0</div>
+    <label>Amount received</label>
+    <input id="tendered" type="number" min="0" inputmode="decimal">
+    <div class="quick" id="quick"></div>
+    <div class="line change"><span>Change</span><b id="changeAmt">Rs 0</b></div>
+    <div class="dlgactions">
+      <button class="ghost" id="payCancel">Cancel</button>
+      <button class="pay cash" id="payConfirm">Complete sale</button>
+    </div>
+  </dialog>
+
+  <dialog id="multiDlg">
+    <h3>Multiple payments</h3>
+    <div class="big" id="multiTotal">Rs 0</div>
+    <label>Payment breakdown</label>
+    <div class="multilist" id="multiLines"></div>
+    <button class="addpaybtn" id="addPayLineBtn">+ Add Payment Method</button>
+    <div class="multisummary">
+      <div class="line"><span>Total payable</span><b id="multiSubtotal">Rs 0</b></div>
+      <div class="line"><span>Paying now</span><b id="multiPaying" style="color:var(--ok)">Rs 0</b></div>
+      <div class="line" id="multiChangeRow"><span>Change</span><b id="multiChange">Rs 0</b></div>
+      <div class="line" id="multiDueRow" style="display:none;color:var(--danger)"><span>Balance due (credit)</span><b
+          id="multiDue">Rs 0</b></div>
+    </div>
+    <label>Payment note (optional)</label>
+    <input id="multiNote" type="text" placeholder="e.g. Split cash + card">
+    <div class="dlgactions">
+      <button class="ghost" id="multiCancel">Cancel</button>
+      <button class="pay multi" id="multiConfirm">Complete sale</button>
+    </div>
+  </dialog>
+
+  <dialog id="creditDlg">
+    <h3>Credit sale (udhaar)</h3>
+    <div class="big" id="creditTotal">Rs 0</div>
+    <div class="creditbox">
+      <div>Customer: <b id="creditCustName">-</b></div>
+      <small>100% of this bill will be recorded as due in the customer ledger.</small>
+    </div>
+    <label>Credit note (optional)</label>
+    <input id="creditNote" type="text" placeholder="e.g. Pay by end of month">
+    <div class="dlgactions">
+      <button class="ghost" id="creditCancel">Cancel</button>
+      <button class="pay credit" id="creditConfirm">Confirm credit sale</button>
+    </div>
+  </dialog>
+
+  <dialog id="openRegDlg">
+    <h3>Open cash register</h3>
+    <p style="color:var(--muted);margin:4px 0 14px 0;font-size:13px">Enter the initial cash in hand (float amount) to start this shift.</p>
+    <div class="form-group">
+      <label for="openCashAmt">Cash in Hand</label>
+      <input id="openCashAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" value="0">
+    </div>
+    <div class="dlgactions">
+      <button class="ghost" id="openRegCancel">Cancel</button>
+      <button class="pay cash" id="openRegSubmit">Open register</button>
+    </div>
+  </dialog>
+
+  <dialog id="regDlg" class="drawer">
+    <div class="drawer-header">
+      <div>
+        <h3>Cash register</h3>
+        <p class="drawer-sub" id="regSessionMeta">Current shift session</p>
+      </div>
+      <button class="drawer-close" id="regCloseTop" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="reg-summary-card">
+        <div class="line"><span>Starting cash (float)</span><b id="regStartCash">Rs 0</b></div>
+        <div class="line"><span>Cash sales</span><b id="regCashSales" style="color:var(--ok)">Rs 0</b></div>
+        <div class="line"><span>Card sales</span><b id="regCardSales" style="color:var(--accent)">Rs 0</b></div>
+        <div class="line"><span>Other / Split Sales:</span><b id="regOtherSales">Rs 0</b></div>
+        <div class="line"><span>Total shift sales</span><b id="regTotalSales">Rs 0</b></div>
+        <div class="line" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:15px">
+          <span>Expected cash in drawer</span><b id="regExpectedCash" style="color:#0f766e">Rs 0</b>
+        </div>
+      </div>
+
+      <div id="closeRegSection" style="margin-top:16px;">
+        <h4 style="margin:0 0 10px 0;font-size:15px">Close register (end shift)</h4>
+        <div class="form-group">
+          <label for="closeCashAmt">Cash counted in drawer</label>
+          <input id="closeCashAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter counted cash in drawer">
+        </div>
+        <div class="line diff-line" id="regDiffLine" style="margin-top:6px;font-size:13px;display:none">
+          <span>Discrepancy (Excess/Short):</span><b id="regDiffAmt">Rs 0</b>
+        </div>
+        <div class="form-group" style="margin-top:8px">
+          <label for="closeRegNote">Closing note (optional)</label>
+          <input id="closeRegNote" type="text" placeholder="e.g. Shift ended, cash matches count">
+        </div>
+      </div>
+      <div class="setmsg" id="regMsg"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="ghost" id="regPrintSummary">Print report</button>
+      <button class="ghost" id="regCloseBtn">Cancel</button>
+      <button class="pay" id="closeRegSubmit" style="background:var(--danger)">Close register</button>
+    </div>
+  </dialog>
+
+  <dialog id="heldDlg" class="drawer">
+    <div class="drawer-header">
+      <h3>Held bills</h3>
+      <button class="drawer-close" id="heldCloseTop" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div id="heldList"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="ghost" id="heldClose">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="setDlg" class="drawer">
+    <div class="drawer-header">
+      <div>
+        <h3>Server settings</h3>
+        <p class="drawer-sub" id="setSub">Connect this POS to your cloud server. Cashiers sign in on the login screen.</p>
+      </div>
+      <button class="drawer-close" id="setCloseTop" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label for="cfgUrl">Server URL</label>
+        <input id="cfgUrl" type="url" placeholder="https://pos.yourdomain.com" autocomplete="off">
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="cfgCid">Client ID</label>
+          <input id="cfgCid" type="text" placeholder="From Connector > Clients">
+        </div>
+        <div class="form-group">
+          <label for="cfgSec">Client secret</label>
+          <input id="cfgSec" type="password" placeholder="Client secret">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="cfgTerm">Terminal ID</label>
+          <input id="cfgTerm" type="text" placeholder="T1">
+        </div>
+        <div class="form-group">
+          <label for="cfgLoc">Location ID</label>
+          <input id="cfgLoc" type="text" placeholder="Auto-filled after login">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:4px;">
+        <label>Weighing scale barcode (optional)</label>
+        <div class="scalerow">
+          <div class="scale-col"><span class="scale-lbl">Prefix</span><input id="scPre" type="text"
+              placeholder="e.g. 20"></div>
+          <div class="scale-col"><span class="scale-lbl">SKU Digits</span><input id="scSku" type="text"
+              inputmode="numeric" placeholder="Digits"></div>
+          <div class="scale-col"><span class="scale-lbl">Qty Whole</span><input id="scInt" type="text"
+              inputmode="numeric" placeholder="Digits"></div>
+          <div class="scale-col"><span class="scale-lbl">Qty Dec</span><input id="scFrac" type="text"
+              inputmode="numeric" placeholder="Digits"></div>
+        </div>
+        <small class="hint">Matches the Weighing Scale setting in your cloud POS.</small>
+      </div>
+
+      <div class="form-group" style="margin-top:4px;">
+        <label for="cfgPrinter">Receipt printer</label>
+        <select id="cfgPrinter"><option value="">System default</option></select>
+        <label for="cfgPrintSource" style="margin-top:12px">Receipt design</label>
+        <select id="cfgPrintSource">
+          <option value="local">POS receipt (works offline)</option>
+          <option value="cloud">Cloud invoice layout (needs internet)</option>
+        </select>
+        <label style="margin-top:12px">When a bill is printed</label>
+        <div class="seg" role="radiogroup" aria-label="Print mode">
+          <label class="seg-opt"><input type="radio" name="printMode" id="pmPreview" value="preview">
+            <span><b>Show preview</b><small>Check the receipt, pick a printer, then print</small></span></label>
+          <label class="seg-opt"><input type="radio" name="printMode" id="pmDirect" value="direct">
+            <span><b>Print directly</b><small>Straight to the receipt printer, no window</small></span></label>
+        </div>
+        <small class="hint">Saved as soon as you change it.</small>
+      </div>
+
+      <div class="setmsg" id="setMsg"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="ghost" id="setSaveScan">Save scanner</button>
+      <button class="ghost" id="setCancel">Close</button>
+      <button class="pay cash" id="setSave">Save</button>
+    </div>
+  </dialog>
+
+  <dialog id="queueDlg" class="drawer">
+    <div class="drawer-header">
+      <h3>Pending bills</h3>
+      <button class="drawer-close" id="queueCloseTop" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <small style="color:var(--muted);display:block;margin-bottom:8px">These bills are saved on this PC and not yet on
+        the cloud. Remove deletes the bill for good (it will never reach the cloud).</small>
+      <div id="queueList"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="ghost danger" id="queueClear">Remove all</button>
+      <button class="ghost" id="queueClose">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="recentDlg" class="drawer">
+    <div class="drawer-header">
+      <div>
+        <h3>Recent bills</h3>
+        <p class="drawer-sub">Latest finalized sales</p>
+      </div>
+      <button class="drawer-close" id="recentCloseTop" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body" style="padding:14px 18px;">
+      <div class="recent-search-bar">
+        <input id="recentSearch" type="text" placeholder="Search invoice or customer..." autocomplete="off">
+        <button class="ghost" id="recentRefresh" title="Refresh list">&#8635; Refresh</button>
+      </div>
+      <div id="recentLoading" class="recent-loading" style="display:none;">Loading transactions...</div>
+      <div id="recentList" class="recent-list"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="ghost" id="recentClose">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="qtyDlg">
+    <h3>Quantity</h3>
+    <div id="qtyName" style="color:var(--muted)"></div>
+    <input id="qtyInput" type="number" min="0" step="any" inputmode="decimal">
+    <div class="dlgactions">
+      <button class="ghost" id="qtyCancel">Cancel</button>
+      <button class="pay cash" id="qtyOk">Set</button>
+    </div>
+  </dialog>
+
+  <dialog id="loginDlg" class="loginscreen">
+    <div class="login-wrap">
+      <aside class="login-brand">
+        <div class="login-logo"><span class="logo">SBS</span><b>POS</b></div>
+        <div class="login-hero">
+          <div class="login-time" id="loginTime"></div>
+          <div class="login-date" id="loginDate"></div>
+        </div>
+        <ul class="login-points">
+          <li>Fast billing with barcode &amp; scale support</li>
+          <li>Keeps selling offline, syncs when back online</li>
+          <li>Every sale recorded under your own login</li>
+        </ul>
+        <div class="login-foot"></div>
+      </aside>
+
+      <section class="login-main">
+        <form class="login-card" id="loginForm" autocomplete="off" onsubmit="return false">
+          <h1>Welcome</h1>
+          <p class="login-lead">Sign in with your cashier account to start.</p>
+
+          <label for="loginUser">Username</label>
+          <div class="login-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.3-8 5.2V21h16v-1.8c0-2.9-3.6-5.2-8-5.2Z"/></svg>
+            <input id="loginUser" type="text" autocomplete="off" spellcheck="false" placeholder="Enter your username">
+          </div>
+
+          <label for="loginPass">Password</label>
+          <div class="login-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9h-2ZM9 7a3 3 0 0 1 6 0v2H9V7Zm3 10.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
+            <input id="loginPass" type="password" autocomplete="off" placeholder="Enter your password">
+            <button type="button" class="login-eye" id="loginEye" title="Show password">Show</button>
+          </div>
+          <div class="login-caps" id="loginCaps">Caps Lock is on</div>
+
+          <div class="login-msg" id="loginMsg"></div>
+
+          <button type="submit" class="login-btn" id="loginOk"><span class="spin"></span><span class="lbl">Sign in</span></button>
+
+          <div class="login-meta">
+            <span class="login-net" id="loginNet"><span class="led"></span><span id="loginNetText">Online</span></span>
+            <span id="loginPending"></span>
+            <button type="button" class="login-link" id="loginSettings" style="display:none">Server settings</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="logoutDlg" class="logoutdlg">
+    <div class="lo-head">
+      <span class="avatar lo-av" id="logoutInitials">–</span>
+      <div>
+        <h3>End shift and log out</h3>
+        <div class="lo-who" id="logoutCashier"></div>
+      </div>
+    </div>
+    <ul class="lo-list" id="logoutNotes"></ul>
+    <div class="setmsg" id="logoutMsg"></div>
+    <div class="lo-actions">
+      <button class="ghost" id="logoutCancel">Cancel <kbd>Esc</kbd></button>
+      <button class="lo-ok" id="logoutOk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Log out <kbd>Enter</kbd></button>
+    </div>
+  </dialog>
+
+  <dialog id="custDlg" class="custdlg">
+    <h3>New customer</h3>
+    <p class="drawer-sub">Saved on the cloud POS and selected for this bill.</p>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="custFirst">First name *</label>
+        <input id="custFirst" type="text" autocomplete="off" placeholder="e.g. Ahmed">
+      </div>
+      <div class="form-group">
+        <label for="custLast">Last name</label>
+        <input id="custLast" type="text" autocomplete="off" placeholder="Optional">
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="custMobile">Mobile *</label>
+        <input id="custMobile" type="text" inputmode="tel" autocomplete="off" placeholder="03xx-xxxxxxx">
+      </div>
+      <div class="form-group">
+        <label for="custEmail">Email</label>
+        <input id="custEmail" type="text" inputmode="email" autocomplete="off" placeholder="Optional">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="custAddr">Address</label>
+      <input id="custAddr" type="text" autocomplete="off" placeholder="Optional">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label for="custCity">City</label>
+        <input id="custCity" type="text" autocomplete="off" placeholder="Optional">
+      </div>
+      <div class="form-group">
+        <label for="custTax">Tax number (NTN)</label>
+        <input id="custTax" type="text" autocomplete="off" placeholder="Optional">
+      </div>
+    </div>
+    <div class="setmsg" id="custMsg"></div>
+    <div class="dlgactions">
+      <button class="ghost" id="custCancel">Cancel</button>
+      <button class="pay cash" id="custSave">Save customer</button>
+    </div>
+  </dialog>
+
+  <dialog id="taxDlg" class="taxdlg">
+    <h3>Order tax</h3>
+    <p class="drawer-sub">Applied on the bill total after discount. Rates come from the cloud POS tax settings.</p>
+    <div class="taxlist" id="taxList"></div>
+    <div class="setmsg" id="taxMsg"></div>
+    <div class="dlgactions">
+      <button class="ghost" id="taxReload">Reload rates</button>
+      <button class="ghost" id="taxCancel">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="stockDlg" class="stockdlg">
+    <div class="stock-icon">!</div>
+    <h3 id="stockTitle">Out of stock</h3>
+    <div id="stockProduct" class="stock-product"></div>
+    <div class="stock-figs" id="stockFigs"></div>
+    <div id="stockMsg"></div>
+    <div class="dlgactions">
+      <button class="ghost" id="stockQueue" style="display:none">Open pending bills</button>
+      <button class="pay card" id="stockOk">OK</button>
+    </div>
+  </dialog>
+
+  <dialog id="priceDlg">
+    <h3>Unit sell price</h3>
+    <div id="priceName" style="color:var(--muted)"></div>
+    <input id="priceInput" type="number" min="0" step="any" inputmode="decimal">
+    <div class="dlgactions">
+      <button class="ghost" id="priceCancel">Cancel</button>
+      <button class="pay cash" id="priceOk">Set</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+
+</html>

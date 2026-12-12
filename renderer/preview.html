@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- The receipt sits in a sandboxed iframe; it only needs inline styles and data images -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; script-src 'self'">
+  <title>Print preview</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <header class="pv-bar">
+    <div class="pv-title">
+      <b>Print preview</b>
+      <span id="pvSize">80 mm receipt</span>
+    </div>
+    <div class="pv-src" role="tablist" aria-label="Receipt design">
+      <button role="tab" id="srcLocal" class="on" aria-selected="true">POS receipt</button>
+      <button role="tab" id="srcCloud" aria-selected="false">Cloud invoice</button>
+    </div>
+    <div class="pv-zoom" role="group" aria-label="Zoom">
+      <button id="zOut" aria-label="Zoom out">&minus;</button>
+      <span id="zVal">100%</span>
+      <button id="zIn" aria-label="Zoom in">+</button>
+    </div>
+  </header>
+
+  <main class="pv-stage" id="stage">
+    <div class="pv-paper" id="paper">
+      <iframe id="rc" sandbox="allow-same-origin" title="Receipt"></iframe>
+    </div>
+  </main>
+
+  <footer class="pv-foot">
+    <div class="pv-opts">
+      <label class="pv-field">
+        <span>Printer</span>
+        <select id="printer"><option value="">Loading printers...</option></select>
+      </label>
+      <label class="pv-field pv-copies">
+        <span>Copies</span>
+        <input id="copies" type="number" min="1" max="9" value="1">
+      </label>
+    </div>
+    <label class="pv-skip"><input type="checkbox" id="skip"> Print straight to this printer next time, without preview</label>
+    <div class="pv-msg" id="msg"></div>
+    <div class="pv-actions">
+      <button class="pv-ghost" id="close">Close <kbd>Esc</kbd></button>
+      <button class="pv-ghost" id="pdf">Save PDF</button>
+      <button class="pv-print" id="print">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print <kbd>Enter</kbd>
+      </button>
+    </div>
+  </footer>
+
+  <script src="preview.js"></script>
+</body>
+</html>

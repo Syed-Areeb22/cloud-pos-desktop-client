@@ -1,0 +1,47 @@
+{
+  "name": "sbs-pos",
+  "version": "0.2.0",
+  "description": "Offline-first POS screen",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.sbs.pos",
+    "productName": "SBS POS",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preview-preload.js",
+      "renderer/**/*",
+      "windows/**/*",
+      "build/**/*",
+      "icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "windows/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "macos/icon.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "linux/icons"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
